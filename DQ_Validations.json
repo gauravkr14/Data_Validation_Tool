@@ -1,0 +1,762 @@
+[
+  {
+    "id": 1,
+    "type": "NOT_VALUE",
+    "field": "OBLIGOR_TIN",
+    "param": "999999999",
+    "severity": "FAIL",
+    "description": "OBLIGOR_TIN must not equal dummy value '999999999'",
+    "category": "Obligor TIN"
+  },
+  {
+    "id": 2,
+    "type": "CONDITIONAL_MULTI_BRANCH",
+    "severity": "FAIL",
+    "description": "Where FACLTY_SOR_ID=EQF and FACILITY_TY_SRCE=RA: if FACLTY_ID starts with interim-funding prefixes then FACILITY_TY=0 and FACILITY_TY_DESC_SRCE=INTERIM FUNDING; else FACILITY_TY=1 and FACILITY_TY_DESC_SRCE=REVOLVING CREDIT",
+    "category": "Credit Facility Type",
+    "conditions": [
+      {"field": "FACLTY_SOR_ID", "operator": "=", "value": "EQF"},
+      {"field": "FACILITY_TY_SRCE", "operator": "=", "value": "RA"}
+    ],
+    "branches": [
+      {
+        "condition": {"field": "FACLTY_ID", "operator": "STARTS_WITH_ANY", "value": ["985","986","987","988","989","990","991","050","060","460","470","984","992","993"]},
+        "actions": [
+          {"field": "FACILITY_TY", "operator": "=", "value": "0"},
+          {"field": "FACILITY_TY_DESC_SRCE", "operator": "=", "value": "INTERIM FUNDING"}
+        ]
+      },
+      {
+        "condition": {"field": "FACLTY_ID", "operator": "NOT_STARTS_WITH_ANY", "value": ["985","986","987","988","989","990","991","050","060","460","470","984","992","993"]},
+        "actions": [
+          {"field": "FACILITY_TY", "operator": "=", "value": "1"},
+          {"field": "FACILITY_TY_DESC_SRCE", "operator": "=", "value": "REVOLVING CREDIT"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where FACLTY_SOR_ID=RLM and FACILITY_TY_SRCE=1533, then FACILITY_TY=7 and FACILITY_TY_DESC_SRCE=TERM LOAN",
+    "category": "Credit Facility Type",
+    "conditions": [
+      {"field": "FACLTY_SOR_ID", "operator": "=", "value": "RLM"},
+      {"field": "FACILITY_TY_SRCE", "operator": "=", "value": "1533"}
+    ],
+    "actions": [
+      {"field": "FACILITY_TY", "operator": "=", "value": "7"},
+      {"field": "FACILITY_TY_DESC_SRCE", "operator": "=", "value": "TERM LOAN"}
+    ]
+  },
+  {
+    "id": 4,
+    "type": "RECORD_LOOKUP",
+    "severity": "FAIL",
+    "description": "Where INTERNAL_CREDIT_FACILITY_ID=STRTE270000035270000035, then FACILITY_TY=1 and FACILITY_TY_DESC_SRCE=REVOLVING CREDIT",
+    "category": "Credit Facility Type",
+    "lookup_field": "INTERNAL_CREDIT_FACILITY_ID",
+    "lookup_value": "STRTE270000035270000035",
+    "checks": [
+      {"field": "FACILITY_TY", "operator": "=", "value": "1"},
+      {"field": "FACILITY_TY_DESC_SRCE", "operator": "=", "value": "REVOLVING CREDIT"}
+    ]
+  },
+  {
+    "id": 5,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where FACLTY_SOR_ID=RLM and FACILITY_TY=0, then FACILITY_TY_DESC_SRCE=LONG TERM REPO",
+    "category": "Credit Facility Type Description",
+    "conditions": [
+      {"field": "FACLTY_SOR_ID", "operator": "=", "value": "RLM"},
+      {"field": "FACILITY_TY", "operator": "=", "value": "0"}
+    ],
+    "actions": [
+      {"field": "FACILITY_TY_DESC_SRCE", "operator": "=", "value": "LONG TERM REPO"}
+    ]
+  },
+  {
+    "id": 6,
+    "type": "DATE_COMPARE",
+    "severity": "FAIL",
+    "description": "RENEWAL_DT must be greater than Report Date (REPORT_DT)",
+    "category": "Renewal Date",
+    "field": "RENEWAL_DT",
+    "operator": ">",
+    "compare_with": "REPORT_DT"
+  },
+  {
+    "id": 7,
+    "type": "CONDITIONAL_MULTI",
+    "logic": "OR",
+    "severity": "FAIL",
+    "description": "Entirely Fee-based: Where FACILITY_TY=15 OR (FACILITY_TY=0 AND FACLTY_SOR_ID=AFS AND FACILITY_TY_SRCE IN [400-459]): INT_RT=null, INT_RT_CEILING=null, INT_RT_FLR=null, INT_RT_INDEX=5, INT_RT_SPRD=null, INT_RT_VARIABILITY=4",
+    "category": "Interest Rate Fields",
+    "conditions": [
+      {"field": "FACILITY_TY", "operator": "=", "value": "15"},
+      {
+        "logic": "AND",
+        "conditions": [
+          {"field": "FACILITY_TY", "operator": "=", "value": "0"},
+          {"field": "FACLTY_SOR_ID", "operator": "=", "value": "AFS"},
+          {"field": "FACILITY_TY_SRCE", "operator": "IN", "value": ["400","401","450","451","455","456","457","458","459"]}
+        ]
+      }
+    ],
+    "actions": [
+      {"field": "INT_RT", "operator": "IS_NULL"},
+      {"field": "INT_RT_CEILING", "operator": "IS_NULL"},
+      {"field": "INT_RT_FLR", "operator": "IS_NULL"},
+      {"field": "INT_RT_INDEX", "operator": "=", "value": "5"},
+      {"field": "INT_RT_SPRD", "operator": "IS_NULL"},
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "4"}
+    ]
+  },
+  {
+    "id": 8,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where FACLTY_SOR_ID=CTC: INT_RT, INT_RT_CEILING, INT_RT_FLR, INT_RT_INDEX, INT_RT_SPREAD, INT_RT_VARIABILITY must all be blank/null",
+    "category": "Interest Rate Fields",
+    "conditions": [
+      {"field": "FACLTY_SOR_ID", "operator": "=", "value": "CTC"}
+    ],
+    "actions": [
+      {"field": "INT_RT", "operator": "IS_NULL"},
+      {"field": "INT_RT_CEILING", "operator": "IS_NULL"},
+      {"field": "INT_RT_FLR", "operator": "IS_NULL"},
+      {"field": "INT_RT_INDEX", "operator": "IS_NULL"},
+      {"field": "INT_RT_SPREAD", "operator": "IS_NULL"},
+      {"field": "INT_RT_VARIABILITY", "operator": "IS_NULL"}
+    ]
+  },
+  {
+    "id": 9,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where FACILITY_TY_DESC_SRCE contains 'card': MATURTY_DT=9999-01-01 and CURR_MATURITY_DT=9999-01-01",
+    "category": "Current Maturity Date",
+    "conditions": [
+      {"field": "FACILITY_TY_DESC_SRCE", "operator": "CONTAINS", "value": "card"}
+    ],
+    "actions": [
+      {"field": "MATURTY_DT", "operator": "=", "value": "9999-01-01"},
+      {"field": "CURR_MATURITY_DT", "operator": "=", "value": "9999-01-01"}
+    ]
+  },
+  {
+    "id": 10,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where GUARANTOR_FLG IN [1,2,3]: GUARANTOR_TYP must be 1 or 2",
+    "category": "Guarantor Type",
+    "conditions": [
+      {"field": "GUARANTOR_FLG", "operator": "IN", "value": ["1","2","3"]}
+    ],
+    "action": {
+      "field": "GUARANTOR_TYP",
+      "operator": "IN",
+      "value": ["1","2"]
+    }
+  },
+  {
+    "id": 11,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where GUARANTOR_FLG=4: GUARANTOR_TYP must be blank/null",
+    "category": "Guarantor Type",
+    "conditions": [
+      {"field": "GUARANTOR_FLG", "operator": "=", "value": "4"}
+    ],
+    "action": {
+      "field": "GUARANTOR_TYP",
+      "operator": "IS_NULL"
+    }
+  },
+  {
+    "id": 12,
+    "type": "NOT_NULL",
+    "field": "TICKEREXCHANGE",
+    "severity": "FAIL",
+    "description": "TICKEREXCHANGE must not be blank/null",
+    "category": "Stock Exchange"
+  },
+  {
+    "id": 13,
+    "type": "NOT_NULL",
+    "field": "TICKER",
+    "severity": "FAIL",
+    "description": "TICKER must not be blank/null",
+    "category": "Ticker Symbol"
+  },
+  {
+    "id": 14,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where ENTITY_NAME is not NULL: ENTITY_TY must be 1 or 2",
+    "category": "Entity Fields",
+    "conditions": [
+      {"field": "ENTITY_NAME", "operator": "NOT_NULL"}
+    ],
+    "action": {
+      "field": "ENTITY_TY",
+      "operator": "IN",
+      "value": ["1","2"]
+    }
+  },
+  {
+    "id": 15,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where GUARANTOR_FLG=3: GUARANTOR_NM must equal 'FREDDIE MAC'",
+    "category": "Guarantor Fields",
+    "conditions": [
+      {"field": "GUARANTOR_FLG", "operator": "=", "value": "3"}
+    ],
+    "action": {
+      "field": "GUARANTOR_NM",
+      "operator": "=",
+      "value": "FREDDIE MAC"
+    }
+  },
+  {
+    "id": 16,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where GUARANTOR_FLG IN [1,2,3]: GUARANTOR_TIN, GUARANTOR_INTERN_ID, and GUARANTOR_BQR must not be NULL",
+    "category": "Guarantor Fields",
+    "conditions": [
+      {"field": "GUARANTOR_FLG", "operator": "IN", "value": ["1","2","3"]}
+    ],
+    "actions": [
+      {"field": "GUARANTOR_TIN", "operator": "NOT_NULL"},
+      {"field": "GUARANTOR_INTERN_ID", "operator": "NOT_NULL"},
+      {"field": "GUARANTOR_BQR", "operator": "NOT_NULL"}
+    ]
+  },
+  {
+    "id": 17,
+    "type": "MULTI_FIELD",
+    "severity": "FAIL",
+    "description": "MATURITY_DT and CURR_MATURITY_DT must be populated for all records",
+    "category": "Maturity Date",
+    "actions": [
+      {"field": "MATURITY_DT", "operator": "NOT_NULL"},
+      {"field": "CURR_MATURITY_DT", "operator": "NOT_NULL"}
+    ]
+  },
+  {
+    "id": 18,
+    "type": "NOT_VALUE",
+    "field": "COLLATERAL_MARKET_VALUE",
+    "param": "0",
+    "severity": "FAIL",
+    "description": "COLLATERAL_MARKET_VALUE must not equal 0",
+    "category": "Collateral Market Value"
+  },
+  {
+    "id": 19,
+    "type": "NOT_NULL",
+    "field": "OBLIGOR_INDUSTRY_CD",
+    "severity": "FAIL",
+    "description": "OBLIGOR_INDUSTRY_CD must be populated for all records",
+    "category": "Obligor Industry CD"
+  },
+  {
+    "id": 20,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where OUTSTANDING_AMT=0.00: NON_ACCRUAL_DT must equal 12/31/9999",
+    "category": "Non Accrual Date",
+    "conditions": [
+      {"field": "OUTSTANDING_AMT", "operator": "=", "value": "0.00"}
+    ],
+    "action": {
+      "field": "NON_ACCRUAL_DT",
+      "operator": "=",
+      "value": "9999-12-31"
+    }
+  },
+  {
+    "id": 21,
+    "type": "NOT_NULL",
+    "field": "OBLIGOR_NAME",
+    "severity": "FAIL",
+    "description": "OBLIGOR_NAME must not be NULL or NA",
+    "category": "Obligor Name"
+  },
+  {
+    "id": 22,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where CREDIT_FACILITY_PURPOSE=26: SECURITY_TY must NOT equal 3",
+    "category": "Security Type",
+    "conditions": [
+      {"field": "CREDIT_FACILITY_PURPOSE", "operator": "=", "value": "26"}
+    ],
+    "action": {
+      "field": "SECURITY_TY",
+      "operator": "!=",
+      "value": "3"
+    }
+  },
+  {
+    "id": 23,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where LVT_LOB_NM=AUTO COMMERCIAL: SECURITY_TY must NOT equal 6",
+    "category": "Security Type",
+    "conditions": [
+      {"field": "LVT_LOB_NM", "operator": "=", "value": "AUTO COMMERCIAL"}
+    ],
+    "action": {
+      "field": "SECURITY_TY",
+      "operator": "!=",
+      "value": "6"
+    }
+  },
+  {
+    "id": 24,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where FACILITY_TY_SRCE=FAC: SECURITY_TY must equal 6",
+    "category": "Security Type",
+    "conditions": [
+      {"field": "FACILITY_TY_SRCE", "operator": "=", "value": "FAC"}
+    ],
+    "action": {
+      "field": "SECURITY_TY",
+      "operator": "=",
+      "value": "6"
+    }
+  },
+  {
+    "id": 25,
+    "type": "CONDITIONAL_MULTI",
+    "severity": "FAIL",
+    "description": "Where FACLTY_SOR_ID=EQF and COLLATERAL_CD_SRCE=NULL: SECURITY_TY must equal 3",
+    "category": "Security Type",
+    "conditions": [
+      {"field": "FACLTY_SOR_ID", "operator": "=", "value": "EQF"},
+      {"field": "COLLATERAL_CD_SRCE", "operator": "IS_NULL"}
+    ],
+    "actions": [
+      {"field": "SECURITY_TY", "operator": "=", "value": "3"}
+    ]
+  },
+  {
+    "id": 26,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where BQR_CD=NULL: UTIL_FIELD_1 must not be NULL",
+    "category": "BQR",
+    "conditions": [
+      {"field": "BQR_CD", "operator": "IS_NULL"}
+    ],
+    "action": {
+      "field": "UTIL_FIELD_1",
+      "operator": "NOT_NULL"
+    }
+  },
+  {
+    "id": 27,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where TICKEREXCHANGE is not NULL: CUSIP must not be NULL",
+    "category": "CUSIP",
+    "conditions": [
+      {"field": "TICKEREXCHANGE", "operator": "NOT_NULL"}
+    ],
+    "action": {
+      "field": "CUSIP",
+      "operator": "NOT_NULL"
+    }
+  },
+  {
+    "id": 28,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where OUTSTANDING_AMT=0: DAYS_PAST_DUE must equal 0",
+    "category": "Past Due",
+    "conditions": [
+      {"field": "OUTSTANDING_AMT", "operator": "=", "value": "0"}
+    ],
+    "action": {
+      "field": "DAYS_PAST_DUE",
+      "operator": "=",
+      "value": "0"
+    }
+  },
+  {
+    "id": 29,
+    "type": "OR_CONDITION",
+    "severity": "FAIL",
+    "description": "DAYS_PAST_DUE must be 0 or greater than 30",
+    "category": "Past Due",
+    "conditions": [
+      {"field": "DAYS_PAST_DUE", "operator": "=", "value": "0"},
+      {"field": "DAYS_PAST_DUE", "operator": ">", "value": "30"}
+    ]
+  },
+  {
+    "id": 30,
+    "type": "NOT_NULL",
+    "field": "FACILITY_TY",
+    "severity": "FAIL",
+    "description": "FACILITY_TY must not be NULL",
+    "category": "Credit Facility Type"
+  },
+  {
+    "id": 31,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where LVT_BRIDGE_LOAN=FALSE: FACILITY_TY must equal 11",
+    "category": "Credit Facility Type",
+    "conditions": [
+      {"field": "LVT_BRIDGE_LOAN", "operator": "=", "value": "FALSE"}
+    ],
+    "action": {
+      "field": "FACILITY_TY",
+      "operator": "=",
+      "value": "11"
+    }
+  },
+  {
+    "id": 32,
+    "type": "NOT_NULL",
+    "field": "INT_RT",
+    "severity": "FAIL",
+    "description": "INT_RT must not be NULL",
+    "category": "Interest Rate"
+  },
+  {
+    "id": 33,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=1: INT_RT_CEILING must be NULL",
+    "category": "Interest Rate Ceiling",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "1"}
+    ],
+    "action": {
+      "field": "INT_RT_CEILING",
+      "operator": "IS_NULL"
+    }
+  },
+  {
+    "id": 34,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=1: INT_RT_FLR must be NULL",
+    "category": "Interest Rate Floor",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "1"}
+    ],
+    "action": {
+      "field": "INT_RT_FLR",
+      "operator": "IS_NULL"
+    }
+  },
+  {
+    "id": 35,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=1: INT_RT_INDEX must equal 5",
+    "category": "Interest Rate Index",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "1"}
+    ],
+    "action": {
+      "field": "INT_RT_INDEX",
+      "operator": "=",
+      "value": "5"
+    }
+  },
+  {
+    "id": 36,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=2: INT_RT_INDEX must be IN [1,2,3,4,7]",
+    "category": "Interest Rate Index",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "2"}
+    ],
+    "action": {
+      "field": "INT_RT_INDEX",
+      "operator": "IN",
+      "value": ["1","2","3","4","7"]
+    }
+  },
+  {
+    "id": 37,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=3: INT_RT_INDEX must equal 6",
+    "category": "Interest Rate Index",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "3"}
+    ],
+    "action": {
+      "field": "INT_RT_INDEX",
+      "operator": "=",
+      "value": "6"
+    }
+  },
+  {
+    "id": 38,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_VARIABILITY=4: INT_RT_INDEX must equal 5",
+    "category": "Interest Rate Index",
+    "conditions": [
+      {"field": "INT_RT_VARIABILITY", "operator": "=", "value": "4"}
+    ],
+    "action": {
+      "field": "INT_RT_INDEX",
+      "operator": "=",
+      "value": "5"
+    }
+  },
+  {
+    "id": 39,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_INDEX=5: INT_RT_VARIABILITY must equal 1",
+    "category": "Interest Rate Variability",
+    "conditions": [
+      {"field": "INT_RT_INDEX", "operator": "=", "value": "5"}
+    ],
+    "action": {
+      "field": "INT_RT_VARIABILITY",
+      "operator": "=",
+      "value": "1"
+    }
+  },
+  {
+    "id": 40,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where INT_RT_INDEX != 5: INT_RT_VARIABILITY must NOT equal 1",
+    "category": "Interest Rate Variability",
+    "conditions": [
+      {"field": "INT_RT_INDEX", "operator": "!=", "value": "5"}
+    ],
+    "action": {
+      "field": "INT_RT_VARIABILITY",
+      "operator": "!=",
+      "value": "1"
+    }
+  },
+  {
+    "id": 41,
+    "type": "YEAR_CHECK",
+    "field": "MATURITY_DT",
+    "operator": "!=",
+    "year_value": 1900,
+    "severity": "FAIL",
+    "description": "MATURITY_DT year must not be 1900",
+    "category": "Maturity Date"
+  },
+  {
+    "id": 42,
+    "type": "YEAR_CHECK",
+    "field": "NON_ACCRUAL_DT",
+    "operator": "!=",
+    "year_value": 1900,
+    "severity": "FAIL",
+    "description": "NON_ACCRUAL_DT year must not be 1900",
+    "category": "Non Accrual Date"
+  },
+  {
+    "id": 43,
+    "type": "NOT_NULL",
+    "field": "OBLIGOR_CITY",
+    "severity": "FAIL",
+    "description": "OBLIGOR_CITY must not be NULL",
+    "category": "City"
+  },
+  {
+    "id": 44,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_CITY",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_CITY must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "City"
+  },
+  {
+    "id": 45,
+    "type": "NOT_NULL",
+    "field": "OBLIGOR_COUNTRY_CD",
+    "severity": "FAIL",
+    "description": "OBLIGOR_COUNTRY_CD must not be NULL",
+    "category": "Country"
+  },
+  {
+    "id": 46,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_COUNTRY_CD",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_COUNTRY_CD must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Country"
+  },
+  {
+    "id": 47,
+    "type": "MULTI_CONDITION_NOT_VALUE",
+    "field": "OBLIGOR_INDUSTRY_CD",
+    "forbidden_values": ["000001"],
+    "also_not_null": true,
+    "severity": "FAIL",
+    "description": "OBLIGOR_INDUSTRY_CD must not be NULL and must not equal '000001'",
+    "category": "Industry Code"
+  },
+  {
+    "id": 48,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_INDUSTRY_CD",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_INDUSTRY_CD must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Industry Code"
+  },
+  {
+    "id": 49,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_NAME",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_NAME must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Obligor Name"
+  },
+  {
+    "id": 50,
+    "type": "NOT_NULL",
+    "field": "OBLIGOR_POSTAL_CD",
+    "severity": "WARNING",
+    "description": "OBLIGOR_POSTAL_CD should not be NULL (exception: some foreign Country Codes)",
+    "category": "Zip Code Mailing Code"
+  },
+  {
+    "id": 51,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_POSTAL_CD",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_POSTAL_CD must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Zip Code Mailing Code"
+  },
+  {
+    "id": 52,
+    "type": "REGEX",
+    "field": "OBLIGOR_TIN",
+    "pattern": "^(\\d{9}|NA)$",
+    "severity": "FAIL",
+    "description": "OBLIGOR_TIN must be exactly 9 digits or the value 'NA'",
+    "category": "TIN"
+  },
+  {
+    "id": 53,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_TIN",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_TIN must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "TIN"
+  },
+  {
+    "id": 54,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where OBLIGOR_TY=1: OBLIGOR_TIN must equal 'NA'",
+    "category": "TIN",
+    "conditions": [
+      {"field": "OBLIGOR_TY", "operator": "=", "value": "1"}
+    ],
+    "action": {
+      "field": "OBLIGOR_TIN",
+      "operator": "=",
+      "value": "NA"
+    }
+  },
+  {
+    "id": 55,
+    "type": "CROSS_RECORD",
+    "field": "OBLIGOR_TY",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "OBLIGOR_TY must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Obligor Type"
+  },
+  {
+    "id": 56,
+    "type": "NOT_NULL",
+    "field": "ORIGINATION_DT",
+    "severity": "FAIL",
+    "description": "ORIGINATION_DT must not be NULL",
+    "category": "Origination Date"
+  },
+  {
+    "id": 57,
+    "type": "YEAR_CHECK",
+    "field": "ORIGINATION_DT",
+    "operator": "!=",
+    "year_value": 1900,
+    "severity": "FAIL",
+    "description": "ORIGINATION_DT year must not be 1900",
+    "category": "Origination Date"
+  },
+  {
+    "id": 58,
+    "type": "DATE_COMPARE",
+    "field": "ORIGINATION_DT",
+    "operator": "<=",
+    "compare_with": "PERIOD_DT",
+    "severity": "FAIL",
+    "description": "ORIGINATION_DT must not be greater than current period date (PERIOD_DT)",
+    "category": "Origination Date"
+  },
+  {
+    "id": 59,
+    "type": "NOT_NULL",
+    "field": "PARTICIPATION_FLAG",
+    "severity": "FAIL",
+    "description": "PARTICIPATION_FLAG must not be NULL",
+    "category": "Participation Flag"
+  },
+  {
+    "id": 60,
+    "type": "CROSS_RECORD",
+    "field": "TICKEREXCHANGE",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "TICKEREXCHANGE must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "Stock Exchange"
+  },
+  {
+    "id": 61,
+    "type": "CROSS_RECORD",
+    "field": "TICKER",
+    "group_by": "LEGL_ENTITY_ID",
+    "severity": "FAIL",
+    "description": "TICKER must be the same for all records sharing the same LEGL_ENTITY_ID",
+    "category": "TKR"
+  },
+  {
+    "id": 62,
+    "type": "CONDITIONAL",
+    "severity": "FAIL",
+    "description": "Where PARTICIPATION_FLAG=1: PARTICIPATION_INT must equal 1.00",
+    "category": "Participation Interest",
+    "conditions": [
+      {"field": "PARTICIPATION_FLAG", "operator": "=", "value": "1"}
+    ],
+    "action": {
+      "field": "PARTICIPATION_INT",
+      "operator": "=",
+      "value": "1.00"
+    }
+  }
+]
